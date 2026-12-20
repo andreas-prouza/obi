@@ -84,7 +84,7 @@ The service itself (optional, `submit` starts it):
 ```json
 {"seq": 8, "time": "2026-11-04T10:15:02.345678", "type": "cmd_finished", "level": 1,
  "source": "mylib/qrpglesrc/order.rpgle.pgm", "cmd_index": 0, "cmd": "cl -v \"CRTBNDRPG ...\"",
- "status": "success", "updated": "2026-11-04T10:15:02.345012",
+ "status": "success", "started": "2026-11-04T10:14:51.120034", "updated": "2026-11-04T10:15:02.345012",
  "exit-code": 0, "stdout": "...", "stderr": "", "joblog": "...",
  "progress": {"sources": 12, "sources_done": 3, "sources_failed": 0, "cmds": 30, "cmds_done": 8}}
 ```
@@ -98,7 +98,7 @@ The service itself (optional, `submit` starts it):
 | `level_started` | Before a level | `level`, `sources` (number of sources) |
 | `source_started` | Before the first command of a source | `level`, `source` |
 | `cmd_started` | Before a command | `level`, `source`, `cmd_index`, `cmd` |
-| `cmd_finished` | After a command | as above, with `status`, `updated`, `exit-code`, `stdout`, `stderr`, `joblog`, `progress` |
+| `cmd_finished` | After a command | as above, with `status`, `started`, `updated`, `exit-code`, `stdout`, `stderr`, `joblog`, `progress` |
 | `source_finished` | After the last command of a source, or after its failure | `level`, `source`, `status`, `hash`, `progress` |
 | `ended` | Always the last event | `status`, `build_status`, `error`, `progress` (see [Jobs](#jobs)) |
 

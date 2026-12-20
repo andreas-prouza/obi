@@ -1,0 +1,90 @@
+# OBI build preview: a comment on the pull request with the objects the change builds again, by level.
+# Reusable workflow, called from the workflow of an OBI project (see docs/pr-build-preview.md):
+#
+#   on: pull_request
+#   permissions: { contents: read, pull-requests: write }
+#   jobs:
+#     preview:
+#       uses: andreas-prouza/obi/.github/workflows/pr-build-preview.yml@<release tag or commit>
+#       with:
+#         obi-ref: <the same release tag or commit>
+#
+# Only source names and levels reach the comment, never commands or variables. Nothing runs on the IBM i.
+
+name: OBI build preview
+
+on:
+  workflow_call:
+    inputs:
+      obi-ref:
+        description: Release tag or commit of OBI that creates the build list (use the same as in `uses`)
+        type: string
+        required: true
+      project-dir:
+        description: Folder of the OBI project in the repository (the folder with .obi)
+        type: string
+        default: '.'
+      python-version:
+        description: Python version
+        type: string
+        default: '3.12'
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  preview:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out the pull request
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          path: project
+          persist-credentials: false
+
+      - name: Check out OBI
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: andreas-prouza/obi
+          ref: ${{ inputs.obi-ref }}
+          path: obi-backend
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ inputs.python-version }}
+
+      - name: Install OBI
+        run: python -m pip install --disable-pip-version-check -r obi-backend/requirements.txt
+
+      - name: Create the preview
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          PROJECT_DIR: ${{ inputs.project-dir }}
+        run: |
+          python obi-backend/pr_preview.py -p "project/$PROJECT_DIR" --base "$BASE_SHA" --head "$HEAD_SHA" -o "$RUNNER_TEMP/obi-preview.md"
+          cat "$RUNNER_TEMP/obi-preview.md" >> "$GITHUB_STEP_SUMMARY"
+
+      # Pull requests from forks get a read-only token: there the preview is only in the job summary
+      - name: Post or update the comment
+        if: github.event.pull_request.head.repo.full_name == github.repository
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          body="$(jq -n --rawfile body "$RUNNER_TEMP/obi-preview.md" '{body: $body}')"
+          id="$(gh api --paginate "repos/$REPO/issues/$PR/comments" \
+            --jq '.[] | select(.user.login == "github-actions[bot]" and (.body | startswith("<!-- obi-build-preview -->"))) | .id' | head -n 1)"
+          if [ -n "$id" ]; then
+            printf '%s' "$body" | gh api -X PATCH "repos/$REPO/issues/comments/$id" --input - > /dev/null
+          else
+            printf '%s' "$body" | gh api -X POST "repos/$REPO/issues/$PR/comments" --input - > /dev/null
+          fi

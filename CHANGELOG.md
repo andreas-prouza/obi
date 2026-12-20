@@ -17,6 +17,9 @@ The backend version (`OBI_BACKEND_VERSION`, in `status.json` as `version`) is in
 * Variables `$(SOURCE_DESCRIPTION)` and `$(OBJ_TEXT)`: the source description from `source-infos`, e.g. for `TEXT('$(OBJ_TEXT)')` ([docs](docs/configuration.md#variables))
 * `create --package <name>`: build all sources of a build package (`.obi/build-packages/<name>.json`) and their dependent objects ([docs](docs/cli.md#build-packages)). Backend version 5
 * Branch build (optional, `[branch-build]`): builds on a branch with a ticket number go into libraries of the ticket, e.g. `#be_337`. `run` creates them. New argument `--branch`, `build_context` in the build list ([docs](docs/branch-build.md)). Action `branch_libs` lists and deletes them ([docs](docs/branch-build.md#removing-branch-libraries)). Backend version 6
+* Build preview for pull requests: `pr_preview.py` writes the objects a change between two commits builds again, by level, as Markdown; a reusable GitHub Actions workflow posts it as a comment on each pull request ([docs](docs/pr-build-preview.md))
+* `started` per command in the build list (and in the event `cmd_finished`): when the command started; with `updated` its duration, e.g. for build statistics ([docs](docs/files.md)). Optional for clients, so the backend version stays
+* `refresh_cmds`: the commands and variables of the sources of the build list, as the configuration generates them now, in `status.json`; the build list isn't changed ([docs](docs/cli.md#refresh_cmds)). Backend version 7
 
 ### Changed
 

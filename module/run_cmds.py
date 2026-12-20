@@ -210,7 +210,8 @@ def run_source_build(level_list_entry, target_tree, save_update_2_json_file, app
         raise BuildCancelled(f"Build of '{src_name}' cancelled")
 
       with write_lock:
-        cmd_item['updated'] = datetime.now().isoformat()
+        # started stays when the command ends: with updated it gives the duration
+        cmd_item['started'] = cmd_item['updated'] = datetime.now().isoformat()
         cmd_item['status'] = 'in process'
         target_tree['timestamp'] = str(datetime.now())
         files.writeJson(target_tree, save_update_2_json_file)
@@ -228,7 +229,7 @@ def run_source_build(level_list_entry, target_tree, save_update_2_json_file, app
         target_tree['timestamp'] = str(datetime.now())
         files.writeJson(target_tree, save_update_2_json_file)
         on_event('cmd_finished', level=level, source=src_name, cmd_index=cmd_index, cmd=cmd_item['cmd'],
-                 status=cmd_item['status'], updated=cmd_item['updated'], **result)
+                 status=cmd_item['status'], started=cmd_item['started'], updated=cmd_item['updated'], **result)
 
       if cmd_failed:
         e = Exception(f"Error for '{src_name}': {result['stderr']}")

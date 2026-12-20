@@ -69,6 +69,41 @@ def add_source_to_compile_list(source: str, compile_list_file: str, app_config: 
 
 
 
+def refresh_cmds(compile_list_file: str, app_config: dict) -> dict:
+  """Commands and variables of the sources of an existing compile list, as the configuration generates them now
+
+  The compile list is not changed: the client decides what to replace (e.g. it keeps the results of unchanged commands).
+  Sources whose file doesn't exist any more are left out.
+
+  Args:
+      compile_list_file (str): Path of the existing compile list
+      app_config (dict): Application config
+
+  Returns:
+      dict: source → {'cmds': [...], 'variables': {...}}
+  """
+
+  general_config = app_config['general']
+  source_dir = os.path.join(general_config['local-base-dir'], general_config['source-dir'])
+
+  if not os.path.isfile(compile_list_file):
+    raise Exception(f"Compile list '{compile_list_file}' doesn't exist. Create it first")
+
+  result = {}
+  for level_item in files.getJson(compile_list_file).get('compiles', []):
+    for entry in level_item.get('sources', []):
+      source = entry.get('source')
+      if not isinstance(source, str) or source in result or not os.path.isfile(os.path.join(source_dir, source)):
+        continue
+      fresh = {'source': source}
+      build_cmds.set_source_build_cmds(fresh, app_config)
+      result[source] = {'cmds': fresh['cmds'], 'variables': fresh['variables']}
+
+  logging.info(f"Refreshed the commands of {len(result)} sources")
+  return result
+
+
+
 def merge_source(compile_list: dict, source: str, dependency_dict: dict, app_config: dict) -> dict:
   """Merge a source and its dependents into the compile list (in memory)
 
