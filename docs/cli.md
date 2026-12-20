@@ -29,7 +29,7 @@
 | `-p`, `--set-path` | ✅ | Project folder |
 | `-s`, `--source` | | A source, relative to the source directory (e.g. `mylib/qrpglesrc/order.rpgle.pgm`). Used by `create` and `add_source` |
 | `--package` | | A [build package](#build-packages) (name, e.g. `ABC-123`). Only for `create`, not together with `-s` |
-| `--branch` | | Git branch of the project, for a [branch build](branch-build.md). Only for `create` and `add_source`. Default: read from git. Ignored without a `[branch-build]` section |
+| `--branch` | | Git branch of the project, for a [branch build](branch-build.md). Only for `create`, `add_source` and `refresh_cmds`. Default: read from git. Ignored without a `[branch-build]` section |
 | `-c`, `--compile-list-dir` | | Folder of the build list. The file name stays as configured in `compile-list`. Relative to the project folder. Used by all actions that read or write the build list |
 | `-e`, `--editor` | | Command to open the summary with (`open_result`). Default `code` |
 | `-j`, `--job` | | Job of the [processing service](#processing-service) (`watch`, `cancel`) |
@@ -43,6 +43,7 @@
 |---|---|
 | [`create`](#create) | Create the build list |
 | [`add_source`](#add_source) | Add a source to an existing build list |
+| [`refresh_cmds`](#refresh_cmds) | Commands of the sources of the build list, as the configuration generates them now |
 | [`run`](#run) | Build the build list |
 | [`results`](#results) | Create the summary document again |
 | [`open_result`](#open_result) | Create the summary and open it |
@@ -99,6 +100,14 @@ Adds a source (`-s`, mandatory) to the existing build list, e.g. to build one mo
 
 See [Adding a source](build-process.md#adding-a-source) for the rules.
 In `status.json`, `added` lists the sources that were added and `reset` the sources that will be built again.
+
+### refresh_cmds
+
+Generates the build commands and variables of every source of the existing build list again, from the current configuration (e.g. after a compile option or a rule of the extended source processing changed). Backend version 7.
+
+* The build list is **not** changed. The result is in `status.json` as `sources`: `{"<source>": {"cmds": [...], "variables": {...}}}`. The client decides what to replace; the VS Code extension keeps the results of commands whose text is the same
+* Sources whose file doesn't exist any more are left out
+* With a [branch build](branch-build.md), the list must have been created for the same ticket, and its libraries are used
 
 ### run
 
@@ -185,6 +194,7 @@ Every action writes `.obi/build-output/status.json`:
 | `status` | `ok` or `error` |
 | `message`, `details` | Error message (only for `error`) |
 | `added`, `reset` | Sources added and reset (only `add_source`) |
+| `sources` | Commands and variables per source (only `refresh_cmds`) |
 | `job`, `service`, `warning` | The job (only `submit` and `cancel`) |
 
 `watch` and `jobs` don't write `status.json`, because a job may write it at the same time. Their result, also an error, is only on `stdout`.

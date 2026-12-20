@@ -39,3 +39,4 @@ Each larger change gets a file here before it is implemented. It records what is
 | [Build packages](build-packages.md) | in progress |
 | [Parallel builds](parallel-build-execution.md) | in progress |
 | [Processing service](processing-service.md) | in progress |
+| [Build preview for pull requests](pr-build-preview.md) | in progress |

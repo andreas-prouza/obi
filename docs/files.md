@@ -37,6 +37,7 @@ Written by `create` and `add_source`, updated by `run` after every command.
               "cmd": "cl -v \"CRTBNDRPG PGM(mylib/order) ...\"",
               "status": "success",
               "properties": {},
+              "started": "2026-11-03T10:14:51.120034",
               "updated": "2026-11-03T10:15:02.345678",
               "exit-code": 0,
               "stdout": "...",
@@ -70,6 +71,7 @@ Written by `create` and `add_source`, updated by `run` after every command.
 | `cmd` | The shell command |
 | `status` | `new`, `in process`, `success` or `failed` |
 | `properties` | Variables of this step (see [steps](extended-source-processing.md#steps)) |
+| `started` | When the command started last. With `updated` of a finished command: its duration |
 | `updated` | Time of the last status change |
 | `exit-code`, `stdout`, `stderr`, `joblog` | Result of the command |
 | `ignore` | `true`: don't run this command |

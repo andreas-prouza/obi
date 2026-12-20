@@ -77,6 +77,7 @@ The results are in `.obi/build-output`. Open `compiled-object-list.md` for a sum
 | [Extended source processing](docs/extended-source-processing.md) | Rules that select the build steps for groups of sources |
 | [Processing service](docs/processing-service.md) | Builds that keep running without the client: queue, events, cancel |
 | [Branch build](docs/branch-build.md) | Optional: libraries per ticket (`#be_337`) for builds on a feature branch |
+| [Build preview for pull requests](docs/pr-build-preview.md) | A comment on each pull request with the objects the change builds again (GitHub Actions) |
 | [Files](docs/files.md) | Format of the build list and of all other files OBI writes |
 | [Development](docs/development.md) | Code structure, tests, guidelines |
 | [Changelog](CHANGELOG.md) | Changes per version |

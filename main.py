@@ -18,14 +18,14 @@ parser = argparse.ArgumentParser(
   epilog='Example: ...'
 )
 
-parser.add_argument('-a', '--action', help='Run action: Create builds (json); Run builds; Get results; Open report summary; Generate object list; Generate source list; Add source to existing builds (json); '
+parser.add_argument('-a', '--action', help='Run action: Create builds (json); Run builds; Get results; Open report summary; Generate object list; Generate source list; Add source to existing builds (json); Refresh the commands of existing builds (json); '
                     'Processing service: Submit builds; Watch a job; List jobs; Cancel a job',
-      choices=['create', 'run', 'results', 'open_result', 'gen_obj_list', 'gen_src_list', 'add_source', 'submit', 'watch', 'jobs', 'cancel', 'branch_libs'], required=True)
+      choices=['create', 'run', 'results', 'open_result', 'gen_obj_list', 'gen_src_list', 'add_source', 'refresh_cmds', 'submit', 'watch', 'jobs', 'cancel', 'branch_libs'], required=True)
 source_or_package = parser.add_mutually_exclusive_group()
 source_or_package.add_argument('-s', '--source', help='Consider single source (action create); Source to add (action add_source)', required=False)
 source_or_package.add_argument('--package', help='Build package: all its sources and their dependents, whatever their hash (action create). '
                                'Name of the package in .obi/build-packages', required=False)
-parser.add_argument('--branch', help='Git branch of the project, for a branch build (actions create, add_source). '
+parser.add_argument('--branch', help='Git branch of the project, for a branch build (actions create, add_source, refresh_cmds). '
                     'Default: read from git. Only used if the config has a [branch-build] section', required=False)
 parser.add_argument('-p', '--set-path', help='Path of the source project directory', required=True)
 parser.add_argument('-c', '--compile-list-dir', help='Directory of the compile list (file name stays as configured); relative to the source project directory', required=False)
@@ -41,8 +41,8 @@ args = parser.parse_args()
 
 if args.package is not None and args.action != 'create':
   parser.error('argument --package: only for action create')
-if args.branch is not None and args.action not in ('create', 'add_source'):
-  parser.error('argument --branch: only for actions create and add_source')
+if args.branch is not None and args.action not in ('create', 'add_source', 'refresh_cmds'):
+  parser.error('argument --branch: only for actions create, add_source and refresh_cmds')
 if (args.list or args.delete is not None) and args.action != 'branch_libs':
   parser.error('arguments --list, --delete: only for action branch_libs')
 if args.action == 'branch_libs' and not args.list and args.delete is None:
@@ -248,6 +248,25 @@ def add_source(args):
 
 
 
+def refresh_cmds(args):
+  """Commands and variables of the sources of the build list, as the configuration generates them now, into status.json.
+  The build list isn't changed: the client merges them (VS Code extension, docs/cli.md#refresh_cmds)"""
+
+  logging.debug(f"Refresh the commands of the build list")
+
+  app_config = properties.get_app_properties()
+  build_list_file_name = get_compile_list_file(app_config['general'], args)
+
+  # Branch build (only if configured): the build list must have been created for the same ticket; its libraries are used
+  if os.path.isfile(build_list_file_name):
+    branch_build.init(app_config, args.branch, files.getJson(build_list_file_name))
+
+  sources = compile_list.refresh_cmds(build_list_file_name, app_config)
+
+  write_status_to_file({"status": "ok", "sources": sources})
+
+
+
 def open_doc_in_editor(args):
   # Properties
   app_config = properties.get_app_properties()
@@ -412,6 +431,7 @@ action = {
   'gen_obj_list': generate_object_list,
   'gen_src_list': generate_source_list,
   'add_source': add_source,
+  'refresh_cmds': refresh_cmds,
   'submit': submit_build,
   'watch': watch_job,
   'jobs': list_jobs,
