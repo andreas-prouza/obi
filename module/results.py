@@ -30,7 +30,7 @@ def save_outputs_in_files(compile_list, app_config=default_app_config):
       Exception: If a command fails an exception will be thrown
   """
 
-  build_output_dir = app_config['general'].get('build-output-dir', 'build-output')
+  build_output_dir = app_config['general'].get('build-output-dir', '.obi/build-output')
   
   # Level 1-n
   for level_item in compile_list['compiles']:
@@ -69,7 +69,7 @@ def save_outputs_in_files(compile_list, app_config=default_app_config):
 
 def create_result_doc(compile_list, app_config=default_app_config, encoding='utf-8'):
 
-  build_output_dir = app_config['general'].get('build-output-dir', 'build-output')
+  build_output_dir = app_config['general'].get('build-output-dir', '.obi/build-output')
   src_dir = app_config['general'].get('source-dir', 'src')
   dependend_objects_list = files.getJson(obi_constants.OBIConstants.get("DEPENDEND_OBJECT_LIST"))
   changed_sources_list = files.getJson(obi_constants.OBIConstants.get("CHANGED_OBJECT_LIST"))

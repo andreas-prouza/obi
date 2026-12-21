@@ -29,6 +29,8 @@ The backend version (`OBI_BACKEND_VERSION`, in `status.json` as `version`) is in
 
 ### Fixed
 
+* Without `build-output-dir` in the configuration, the outputs of the commands (joblog, spool file, errors) went to `build-output` instead of `.obi/build-output`, where the build list is cleaned and the VS Code extension downloads them
+
 * JSON files (e.g. `source-infos`) are read as UTF-8, also on Windows
 
 * Commands that fail without writing to `stderr` are detected as `failed` (not yet with `global.cmds.dspjoblog`)
